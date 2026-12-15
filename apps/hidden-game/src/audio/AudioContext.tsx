@@ -50,7 +50,7 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // Initialize music audio element
     useEffect(() => {
         if (!musicAudioRef.current) {
-            musicAudioRef.current = new Audio('/audio/music/kids-happy-background-music-1.mp3');
+            musicAudioRef.current = new Audio('./audio/music/kids-happy-background-music-1.mp3');
             musicAudioRef.current.loop = true;
             musicAudioRef.current.volume = 0.3; // Lower volume for background music
         }
@@ -85,17 +85,17 @@ export const AudioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const soundEffects = soundEffectsRef.current;
 
         // Success sound
-        const successSound = new Audio('/audio/sfx/successed-295058.mp3');
+        const successSound = new Audio('./audio/sfx/successed-295058.mp3');
         successSound.volume = 0.5;
         soundEffects.set('success', successSound);
 
         // Error sound
-        const errorSound = new Audio('/audio/sfx/good-6081.mp3');
+        const errorSound = new Audio('./audio/sfx/good-6081.mp3');
         errorSound.volume = 0.5;
         soundEffects.set('error', errorSound);
 
         // Purchase sound
-        const purchaseSound = new Audio('/audio/sfx/purchase-success-384963.mp3');
+        const purchaseSound = new Audio('./audio/sfx/purchase-success-384963.mp3');
         purchaseSound.volume = 0.5;
         soundEffects.set('purchase', purchaseSound);
 

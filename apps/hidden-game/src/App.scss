@@ -1,5 +1,12 @@
 @use '../../packages/shared-styles/mixins';
 
+:root {
+    --primary-color: #4f46e5;
+    --secondary-color: #10b981;
+    --background-color: #f9fafb;
+    --text-color: #1f2937;
+}
+
 // App szintű stílusok
 .app-container {
     padding: 1rem;
@@ -15,6 +22,11 @@
 
 // Ensure proper contrast for text in dark mode
 .dark {
+    body {
+        background-color: #121212;
+        color: #e5e7eb;
+    }
+
     .object-list-item {
         color: #e5e7eb;
     }

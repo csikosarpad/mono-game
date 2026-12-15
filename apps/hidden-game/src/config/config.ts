@@ -49,5 +49,6 @@ export const TEXT = {
     RETRY_IMAGE: "Újra próbálkozás",
     IMAGE_ERROR: "Kép betöltése sikertelen. Kérlek, ellenőrizd az internetkapcsolatot.",
     OBJECTS: "Amit elrejtettünk",
+    PAUSE_RESUME: (isGameActive: boolean) => isGameActive ? "Szünet" : "Folytatás",
 
 } as const;
