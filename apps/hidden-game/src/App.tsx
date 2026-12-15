@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useCallback, useMemo, Activity } from 'react';
 import { cn } from '@mono-game/shared';
 import { GAME_CONFIG, INITIAL_OBJECTS, MESSAGES, TEXT } from './config/config';
 import { GameObject, Coordinate } from './config/types';
@@ -139,6 +139,15 @@ export default function App() {
         };
     }, []);
 
+
+    const pauseGame = useCallback(() => {
+        const elapsedTime = timeElapsed;
+        //isGameActive ? setStartTime(null) : setStartTime(Date.now() - elapsedTime * 1000);
+        setIsGameActive(prev => !prev);
+
+        playSound('click');
+    }, [playSound]);
+
     // Start new game
     const startGame = useCallback(() => {
         const coords = generateRandomCoordinates();
@@ -278,6 +287,13 @@ export default function App() {
                         </span>
                         <button
                             className="px-3 py-1 rounded shadow bg-game-card hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-game-text"
+                            onClick={pauseGame}
+                        >
+                            {TEXT.PAUSE_RESUME(isGameActive)}
+
+                        </button>
+                        <button
+                            className="px-3 py-1 rounded shadow bg-game-card hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-game-text"
                             onClick={startGame}
                             disabled={imageError}
                         >
@@ -288,61 +304,68 @@ export default function App() {
                     </div>
                 </header>
 
-                <div className="relative border rounded overflow-hidden bg-game-card shadow-sm border-game-border">
-                    {imageError ? (
-                        <div className="aspect-[4/3] bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400">
-                            <div className="text-center">
-                                <p>{TEXT.IMAGE_ERROR}</p>
-                                <button
-                                    className="mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
-                                    onClick={startGame}
-                                >
-                                    {TEXT.RETRY_IMAGE}
-                                </button>
+                <Activity mode={!isGameActive ? 'visible' : 'hidden'}>
+                    <div className="">
+                        Pause
+                    </div>
+                </Activity>
+                <Activity mode={isGameActive ? 'visible' : 'hidden'}>
+                    <div className="relative border rounded overflow-hidden bg-game-card shadow-sm border-game-border game-scene">
+                        {imageError ? (
+                            <div className="aspect-[4/3] bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400">
+                                <div className="text-center">
+                                    <p>{TEXT.IMAGE_ERROR}</p>
+                                    <button
+                                        className="mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
+                                        onClick={startGame}
+                                    >
+                                        {TEXT.RETRY_IMAGE}
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    ) : (
-                        <img
-                            ref={imgRef}
-                            src={gameMap || ACTUAL_GAME_MAP}
-                            alt="Játék jelenet"
-                            onClick={handleClick}
-                            onLoad={() => setImageError(false)}
-                            onError={handleImageError}
-                            className="w-full block select-none cursor-crosshair"
-                            style={{ aspectRatio: '4 / 3' }}
-                            loading="lazy"
-                        />
-                    )}
+                        ) : (
+                            <img
+                                ref={imgRef}
+                                src={gameMap || ACTUAL_GAME_MAP}
+                                alt="Játék jelenet"
+                                onClick={handleClick}
+                                onLoad={() => setImageError(false)}
+                                onError={handleImageError}
+                                className="w-full block select-none cursor-crosshair"
+                                style={{ aspectRatio: '4 / 3' }}
+                                loading="lazy"
+                            />
+                        )}
 
-                    {populateMysteryItems}
-                    {message && (
-                        <div
-                            className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-60 text-white px-4 py-2 rounded text-center text-xl font-medium"
-                        >
-                            {message}
-                        </div>
-                    )}
+                        {populateMysteryItems}
+                        {message && (
+                            <div
+                                className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-60 text-white px-4 py-2 rounded text-center text-xl font-medium"
+                            >
+                                {message}
+                            </div>
+                        )}
 
-                </div>
+                    </div>
 
-                <aside className="mt-3 p-3 bg-game-card rounded shadow border border-game-border">
-                    <h2 className="font-medium mb-2 text-game-text">{TEXT.OBJECTS}</h2>
-                    <ul className="mt-2 flex flex-row space-x-3 overflow-x-auto whitespace-nowrap">
-                        {renderObjectList}
-                    </ul>
+                    <aside className="mt-3 p-3 bg-game-card rounded shadow border border-game-border">
+                        <h2 className="font-medium mb-2 text-game-text">{TEXT.OBJECTS}</h2>
+                        <ul className="mt-2 flex flex-row space-x-3 overflow-x-auto whitespace-nowrap">
+                            {renderObjectList}
+                        </ul>
 
 
-                    {message && (
-                        <div
-                            className="mt-3 text-sm font-medium transition-opacity duration-300 text-game-text"
-                            role="status"
-                            aria-live="polite"
-                        >
-                            {message}
-                        </div>
-                    )}
-                </aside>
+                        {message && (
+                            <div
+                                className="mt-3 text-sm font-medium transition-opacity duration-300 text-game-text"
+                                role="status"
+                                aria-live="polite"
+                            >
+                                {message}
+                            </div>
+                        )}
+                    </aside>
+                </Activity>
 
                 <footer className="mt-4 text-xs text-gray-500 dark:text-gray-400">
                     <p className="mt-1">Használd a kurzort a jelenet vizsgálatához, és kattints a megtalált tárgyakra.</p>
