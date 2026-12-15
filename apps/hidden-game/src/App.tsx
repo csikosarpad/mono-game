@@ -120,7 +120,11 @@ export default function App() {
     useEffect(() => {
         if (allObjectsFound && isGameActive) {
             playSound('purchase');
-            messageTimeoutRef.current = setTimeout(() => setMessage(MESSAGES.GAME_COMPLETE(timeElapsed)), GAME_CONFIG.SUCCESS_MESSAGE_DURATION);
+            if (messageTimeoutRef.current) {
+                clearTimeout(messageTimeoutRef.current);
+                messageTimeoutRef.current = null;
+            }
+            setMessage(MESSAGES.GAME_COMPLETE(timeElapsed));
             setIsGameActive(false);
 
             if (timerRef.current) {
@@ -128,7 +132,7 @@ export default function App() {
                 timerRef.current = null;
             }
         }
-    }, [allObjectsFound, timeElapsed, isGameActive]);
+    }, [allObjectsFound, timeElapsed, isGameActive, playSound]);
 
     // Cleanup message timeout
     useEffect(() => {
@@ -150,6 +154,10 @@ export default function App() {
 
     // Start new game
     const startGame = useCallback(() => {
+        if (messageTimeoutRef.current) {
+            clearTimeout(messageTimeoutRef.current);
+            messageTimeoutRef.current = null;
+        }
         const coords = generateRandomCoordinates();
 
         // Create new objects with randomized positions
@@ -168,7 +176,7 @@ export default function App() {
         setMessage("");
         setIsGameActive(true);
         setImageError(false);
-    }, [generateRandomCoordinates]);
+    }, [generateRandomCoordinates, getMapUrl]);
 
     // Initialize game on mount
     useEffect(() => {
@@ -209,6 +217,9 @@ export default function App() {
         );
 
         // Show appropriate message and play sound effects
+        if (messageTimeoutRef.current) {
+            clearTimeout(messageTimeoutRef.current);
+        }
         if (foundObject) {
             setMessage(MESSAGES.SUCCESS);
             playSound('success');
@@ -286,8 +297,9 @@ export default function App() {
                             {TEXT.REMAINING(remainingObjects.length, objects.length)}
                         </span>
                         <button
-                            className="px-3 py-1 rounded shadow bg-game-card hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-game-text"
+                            className="px-3 py-1 rounded shadow bg-game-card hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-game-text disabled:opacity-50 disabled:cursor-not-allowed"
                             onClick={pauseGame}
+                            disabled={allObjectsFound}
                         >
                             {TEXT.PAUSE_RESUME(isGameActive)}
 
@@ -304,12 +316,12 @@ export default function App() {
                     </div>
                 </header>
 
-                <Activity mode={!isGameActive ? 'visible' : 'hidden'}>
+                <Activity mode={!isGameActive && !allObjectsFound ? 'visible' : 'hidden'}>
                     <div className="">
                         Pause
                     </div>
                 </Activity>
-                <Activity mode={isGameActive ? 'visible' : 'hidden'}>
+                <Activity mode={isGameActive || allObjectsFound ? 'visible' : 'hidden'}>
                     <div className="relative border rounded overflow-hidden bg-game-card shadow-sm border-game-border game-scene">
                         {imageError ? (
                             <div className="aspect-[4/3] bg-gray-200 dark:bg-gray-800 flex items-center justify-center text-gray-500 dark:text-gray-400">
